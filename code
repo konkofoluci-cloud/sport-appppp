@@ -1,0 +1,283 @@
+import React, { useState } from 'react';
+import { ChevronRight, Trophy, Target, Users, Zap, Clock } from 'lucide-react';
+
+const SportFinder = () => {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [results, setResults] = useState(null);
+
+  const questions = [
+    {
+      id: 'setting',
+      question: 'Where do you prefer to exercise?',
+      icon: Target,
+      options: [
+        { value: 'indoor', label: 'Indoor', points: { basketball: 2, volleyball: 2, swimming: 2, tennis: 1, badminton: 2 } },
+        { value: 'outdoor', label: 'Outdoor', points: { soccer: 2, running: 2, cycling: 2, hiking: 2, tennis: 1 } },
+        { value: 'both', label: 'No preference', points: { basketball: 1, soccer: 1, running: 1, swimming: 1, tennis: 1 } }
+      ]
+    },
+    {
+      id: 'social',
+      question: 'Do you prefer team or individual sports?',
+      icon: Users,
+      options: [
+        { value: 'team', label: 'Team sports', points: { basketball: 3, volleyball: 3, soccer: 3 } },
+        { value: 'individual', label: 'Individual sports', points: { running: 3, swimming: 3, cycling: 3, hiking: 2, tennis: 1, badminton: 1 } },
+        { value: 'partner', label: 'Partner sports', points: { tennis: 3, badminton: 3, volleyball: 1 } }
+      ]
+    },
+    {
+      id: 'intensity',
+      question: 'What intensity level do you prefer?',
+      icon: Zap,
+      options: [
+        { value: 'high', label: 'High intensity', points: { basketball: 2, soccer: 2, running: 2, swimming: 1, tennis: 2 } },
+        { value: 'moderate', label: 'Moderate intensity', points: { volleyball: 2, cycling: 2, badminton: 2, tennis: 1, hiking: 1 } },
+        { value: 'low', label: 'Low intensity', points: { hiking: 3, swimming: 1, cycling: 1 } }
+      ]
+    },
+    {
+      id: 'time',
+      question: 'How much time can you dedicate per session?',
+      icon: Clock,
+      options: [
+        { value: 'short', label: '30 minutes or less', points: { running: 2, badminton: 2, swimming: 1 } },
+        { value: 'medium', label: '30-60 minutes', points: { basketball: 2, volleyball: 2, tennis: 2, swimming: 1 } },
+        { value: 'long', label: 'Over 60 minutes', points: { soccer: 2, cycling: 2, hiking: 3 } }
+      ]
+    },
+    {
+      id: 'goal',
+      question: 'What is your main fitness goal?',
+      icon: Trophy,
+      options: [
+        { value: 'cardio', label: 'Cardiovascular fitness', points: { running: 3, cycling: 3, swimming: 3, soccer: 2 } },
+        { value: 'strength', label: 'Build strength', points: { swimming: 2, basketball: 1, volleyball: 1 } },
+        { value: 'skill', label: 'Develop skills', points: { basketball: 2, tennis: 3, badminton: 2, volleyball: 2 } },
+        { value: 'fun', label: 'Have fun', points: { soccer: 2, basketball: 2, volleyball: 2, badminton: 2, hiking: 2 } }
+      ]
+    }
+  ];
+
+  const sports = {
+    basketball: {
+      name: 'Basketball',
+      description: 'A fast-paced team sport that builds cardiovascular fitness, coordination, and teamwork.',
+      emoji: '🏀',
+      benefits: ['Great cardio workout', 'Improves coordination', 'Team building', 'Indoor/outdoor option']
+    },
+    soccer: {
+      name: 'Soccer (Football)',
+      description: 'The world\'s most popular sport, excellent for endurance and team dynamics.',
+      emoji: '⚽',
+      benefits: ['Excellent endurance', 'Strategic thinking', 'Team coordination', 'Full body workout']
+    },
+    volleyball: {
+      name: 'Volleyball',
+      description: 'A dynamic team sport that enhances reflexes and upper body strength.',
+      emoji: '🏐',
+      benefits: ['Improves reflexes', 'Upper body strength', 'Team communication', 'Fun and social']
+    },
+    swimming: {
+      name: 'Swimming',
+      description: 'A low-impact full-body workout suitable for all fitness levels.',
+      emoji: '🏊',
+      benefits: ['Full body workout', 'Low impact', 'Great for joints', 'Builds endurance']
+    },
+    running: {
+      name: 'Running',
+      description: 'Simple yet effective cardiovascular exercise that can be done anywhere.',
+      emoji: '🏃',
+      benefits: ['Burns calories', 'Mental clarity', 'Flexible schedule', 'Builds endurance']
+    },
+    cycling: {
+      name: 'Cycling',
+      description: 'An excellent low-impact cardio exercise for exploring outdoors.',
+      emoji: '🚴',
+      benefits: ['Low impact', 'Explore outdoors', 'Strong legs', 'Great cardio']
+    },
+    tennis: {
+      name: 'Tennis',
+      description: 'A skillful sport that combines cardio with strategy and precision.',
+      emoji: '🎾',
+      benefits: ['Improves agility', 'Strategic thinking', 'Hand-eye coordination', 'Social sport']
+    },
+    badminton: {
+      name: 'Badminton',
+      description: 'A fast-paced racket sport that\'s easy to learn and fun to play.',
+      emoji: '🏸',
+      benefits: ['Quick reflexes', 'Easy to start', 'Indoor comfort', 'Social and competitive']
+    },
+    hiking: {
+      name: 'Hiking',
+      description: 'A peaceful outdoor activity that combines exercise with nature.',
+      emoji: '🥾',
+      benefits: ['Connect with nature', 'Low intensity', 'Mental wellness', 'Flexible pace']
+    }
+  };
+
+  const handleAnswer = (questionId, option) => {
+    setAnswers({ ...answers, [questionId]: option });
+    
+    if (step < questions.length - 1) {
+      setStep(step + 1);
+    } else {
+      calculateResults(option);
+    }
+  };
+
+  const calculateResults = (lastOption) => {
+    const finalAnswers = { ...answers, [questions[step].id]: lastOption };
+    const scores = {};
+
+    Object.keys(sports).forEach(sport => {
+      scores[sport] = 0;
+    });
+
+    questions.forEach(question => {
+      const selectedOption = finalAnswers[question.id];
+      if (selectedOption && selectedOption.points) {
+        Object.keys(selectedOption.points).forEach(sport => {
+          scores[sport] += selectedOption.points[sport];
+        });
+      }
+    });
+
+    const sortedSports = Object.keys(scores)
+      .sort((a, b) => scores[b] - scores[a])
+      .slice(0, 3)
+      .map(sportKey => ({
+        ...sports[sportKey],
+        score: scores[sportKey],
+        key: sportKey
+      }));
+
+    setResults(sortedSports);
+    setStep(step + 1);
+  };
+
+  const restart = () => {
+    setStep(0);
+    setAnswers({});
+    setResults(null);
+  };
+
+  if (results) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-white rounded-2xl shadow-xl p-8">
+            <div className="text-center mb-8">
+              <div className="inline-block p-4 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full mb-4">
+                <Trophy className="w-12 h-12 text-white" />
+              </div>
+              <h1 className="text-3xl font-bold text-gray-800 mb-2">Your Perfect Sports!</h1>
+              <p className="text-gray-600">Based on your preferences, here are the top sports for you:</p>
+            </div>
+
+            <div className="space-y-6">
+              {results.map((sport, index) => (
+                <div
+                  key={sport.key}
+                  className="border-2 border-gray-200 rounded-xl p-6 hover:border-indigo-400 transition-all"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="text-5xl">{sport.emoji}</div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <h3 className="text-2xl font-bold text-gray-800">{sport.name}</h3>
+                        {index === 0 && (
+                          <span className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Best Match
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-gray-600 mb-4">{sport.description}</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {sport.benefits.map((benefit, i) => (
+                          <div key={i} className="flex items-center gap-2 text-sm text-gray-700">
+                            <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full"></div>
+                            {benefit}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              onClick={restart}
+              className="w-full mt-8 bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-4 rounded-xl font-semibold hover:from-blue-600 hover:to-indigo-700 transition-all shadow-lg"
+            >
+              Start Over
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const currentQuestion = questions[step];
+  const Icon = currentQuestion.icon;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6 flex items-center justify-center">
+      <div className="max-w-2xl w-full">
+        <div className="bg-white rounded-2xl shadow-xl p-8">
+          {step === 0 && (
+            <div className="text-center mb-8">
+              <div className="inline-block p-4 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full mb-4">
+                <Trophy className="w-12 h-12 text-white" />
+              </div>
+              <h1 className="text-4xl font-bold text-gray-800 mb-2">Sport Finder</h1>
+              <p className="text-gray-600">Discover the perfect sport based on your preferences!</p>
+            </div>
+          )}
+
+          <div className="mb-6">
+            <div className="flex gap-2 mb-8">
+              {questions.map((_, index) => (
+                <div
+                  key={index}
+                  className={`h-2 flex-1 rounded-full ${
+                    index <= step ? 'bg-gradient-to-r from-blue-500 to-indigo-600' : 'bg-gray-200'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 bg-indigo-100 rounded-lg">
+                <Icon className="w-6 h-6 text-indigo-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Question {step + 1} of {questions.length}</p>
+                <h2 className="text-2xl font-bold text-gray-800">{currentQuestion.question}</h2>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {currentQuestion.options.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => handleAnswer(currentQuestion.id, option)}
+                  className="w-full p-4 border-2 border-gray-200 rounded-xl text-left hover:border-indigo-500 hover:bg-indigo-50 transition-all group flex items-center justify-between"
+                >
+                  <span className="text-lg font-medium text-gray-700 group-hover:text-indigo-700">
+                    {option.label}
+                  </span>
+                  <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-indigo-600" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SportFinder;
